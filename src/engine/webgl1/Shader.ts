@@ -4,6 +4,8 @@ export default class Shader implements Bindable {
 
   private programHandle: WebGLProgram | null;
 
+  private readonly attribLocationCache = new Map<string, number>();
+
   constructor(
     private readonly gl: WebGLRenderingContext,
     vertexSource: string, 
@@ -32,6 +34,23 @@ export default class Shader implements Bindable {
 
   public unbind(): void {
     this.gl.useProgram(0);
+  }
+
+  public getAttribLocation(name: string): number {
+    if (!this.programHandle) {
+      throw new Error("Sea-Engine: Called getAttribLocation on invalid shader program!");
+    }
+
+    if (this.attribLocationCache.has(name)) {
+      return this.attribLocationCache.get(name)!;
+    }
+
+    // TODO: Location could be invalid please check!
+    const location = this.gl.getAttribLocation(this.programHandle, name);
+
+    this.attribLocationCache.set(name, location);
+
+    return location;
   }
 
   private static createShader(
